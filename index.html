@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volta de MT — 30/12 às 22h</title>
+  <style>
+    :root {
+      --sky-top: #d7e6f5;
+      --sky-bottom: #f7e6e4;
+      --ground: #89be7c;
+      --runway: #565c68;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --accent: #ff5c8a;
+      --text: #221f33;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100dvh;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 72%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    header {
+      width: 100%;
+      max-width: 520px;
+      padding: 18px 16px 8px;
+      text-align: center;
+      z-index: 2;
+    }
+
+    h1 { font-size: clamp(1.2rem, 4.5vw, 1.65rem); }
+    .sub { font-size: 0.9rem; opacity: 0.82; margin-top: 4px; }
+
+    .countdown {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .box {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 10px 6px;
+      box-shadow: 0 6px 18px rgba(34, 31, 51, 0.08);
+    }
+
+    .box strong { display: block; font-size: 1.3rem; color: var(--accent); }
+    .box span { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      height: 58dvh;
+      min-height: 350px;
+      z-index: 1;
+    }
+
+    svg { width: 100%; height: 100%; display: block; }
+
+    .controls {
+      padding: 12px 16px 20px;
+      display: flex;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(255, 92, 138, 0.35);
+    }
+
+    button.secondary {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Pop-up de coração fechando a tela */
+    .heart-popup {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 20;
+      background: radial-gradient(circle, rgba(255, 92, 138, 0.25), rgba(255, 92, 138, 0.88));
+      transition: opacity 0.35s ease;
+    }
+
+    .heart-popup.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .heart-card {
+      transform: scale(0.08);
+      transition: transform 0.7s cubic-bezier(0.22, 1.35, 0.36, 1);
+      text-align: center;
+      color: #fff;
+      padding: 20px;
+    }
+
+    .heart-popup.active .heart-card {
+      transform: scale(1);
+    }
+
+    .heart-shape {
+      width: min(82vw, 340px);
+      aspect-ratio: 1 / 1;
+      background: var(--accent);
+      clip-path: path("M170 310 C170 310 20 215 20 112 C20 55 68 18 118 18 C146 18 164 36 170 55 C176 36 194 18 222 18 C272 18 320 55 320 112 C320 215 170 310 170 310 Z");
+      display: grid;
+      place-items: center;
+      padding: 50px 36px 74px;
+      margin: 0 auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .heart-shape h2 { font-size: 1.4rem; line-height: 1.2; }
+    .heart-shape p { font-size: 0.94rem; margin-top: 8px; }
+
+    /* Animações da cena */
+    .plane-group {
+      transform: translate(480px, -95px) rotate(-12deg);
+      transition: transform 2.2s cubic-bezier(0.2, 0.85, 0.3, 1);
+    }
+    .scene.arrived .plane-group {
+      transform: translate(65px, 118px) rotate(0deg);
+    }
+
+    .doll-curly {
+      transform: translate(195px, 185px) scale(0.75);
+      opacity: 0;
+      transition: transform 1.4s ease 2.1s, opacity 0.4s ease 2.1s;
+    }
+    .scene.arrived .doll-curly {
+      opacity: 1;
+      transform: translate(205px, 252px) scale(1);
+    }
+
+    .doll-cap {
+      transform: translate(430px, 252px);
+      transition: transform 1.4s ease 2.1s;
+    }
+    .scene.arrived .doll-cap {
+      transform: translate(295px, 252px);
+    }
+
+    .hug-heart {
+      opacity: 0;
+      transform-origin: 300px 232px;
+      transition: opacity 0.4s ease 3.5s, transform 0.55s ease 3.5s;
+    }
+    .scene.arrived .hug-heart {
+      opacity: 1;
+      transform: scale(1.25);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>piores dias da minha vida </h1>
+    <p class="sub" id="statusText">contagem regressiva</p>
+    <div class="countdown">
+      <div class="box"><strong id="days">--</strong><span>dias</span></div>
+      <div class="box"><strong id="hours">--</strong><span>horas</span></div>
+      <div class="box"><strong id="minutes">--</strong><span>min</span></div>
+      <div class="box"><strong id="seconds">--</strong><span>seg</span></div>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <svg id="scene" class="scene" viewBox="0 0 540 390" aria-label="Reencontro no aeroporto">
+      <!-- Pista e gramado -->
+      <line x1="12" y1="253" x2="528" y2="253" stroke="#e5e9f0" stroke-dasharray="18 14" stroke-width="4" />
+      <rect x="0" y="288" width="540" height="102" fill="#89be7c" />
+
+      <!-- Avião -->
+      <g class="plane-group">
+        <path d="M10 42 L185 38 L245 8 L268 8 L240 42 L310 46 L332 22 L348 22 L334 56 L350 74 L245 78 L45 78 L10 56 Z" fill="#ffffff" stroke="#3b3f4a" stroke-width="3" stroke-linejoin="round" />
+        <path d="M312 46 L348 22 L334 74 L298 76 Z" fill="#f3c6d4" opacity="0.85" />
+        <circle cx="215" cy="56" r="4" fill="#565c68" />
+        <circle cx="195" cy="56" r="4" fill="#565c68" />
+        <circle cx="175" cy="56" r="4" fill="#565c68" />
+      </g>
+
+      <!-- Escadinha -->
+      <g transform="translate(132, 232)">
+        <polygon points="10,92 108,8 122,18 28,98" fill="#d3d8e0" stroke="#4a505c" stroke-width="3" />
+        <rect x="6" y="88" width="116" height="12" rx="4" fill="#b7bec9" />
+      </g>
+
+      <!-- Boneca recortada dela (cabelo cacheado, sem óculos) -->
+      <g class="doll-curly">
+        <image href="boneca-cacheada.png" x="0" y="0" width="118" height="118" preserveAspectRatio="xMidYMid meet" />
+      </g>
+
+      <!-- Avatar recortado seu (boné e moletom) -->
+      <g class="doll-cap">
+        <image href="avatar-bone.png" x="0" y="0" width="118" height="118" preserveAspectRatio="xMidYMid meet" />
+      </g>
+
+      <!-- Coração do abraço -->
+      <path class="hug-heart" d="M300 250 C300 250 274 232 274 214 C274 204 282 198 291 198 C295 198 298 201 300 205 C302 201 305 198 309 198 C318 198 326 204 326 214 C326 232 300 250 300 250 Z" fill="#ff6b8b" />
+    </svg>
+  </main>
+
+  <div class="controls">
+    <button id="previewBtn" type="button">cade a nath</button>
+    <button id="resetBtn" class="secondary" type="button">dnv</button>
+  </div>
+
+  <div class="heart-popup" id="heartPopup">
+    <div class="heart-card">
+      <div class="heart-shape">
+        <div>
+          <h2>te amo</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 30/12/2026 às 22:00 (Brasília -03:00; para horário de MT use -04:00)
+    const returnDate = new Date("2026-12-30T22:00:00-03:00").getTime();
+
+    const daysEl = document.getElementById("days");
+    const hoursEl = document.getElementById("hours");
+    const minutesEl = document.getElementById("minutes");
+    const secondsEl = document.getElementById("seconds");
+    const statusText = document.getElementById("statusText");
+    const scene = document.getElementById("scene");
+    const heartPopup = document.getElementById("heartPopup");
+
+    let triggered = false;
+    let popupTimer = null;
+
+    function playArrival() {
+      if (triggered) return;
+      triggered = true;
+      statusText.textContent = "";
+      scene.classList.add("arrived");
+
+      clearTimeout(popupTimer);
+      popupTimer = setTimeout(() => {
+        heartPopup.classList.add("active");
+      }, 4200);
+    }
+
+    function resetArrival() {
+      triggered = false;
+      clearTimeout(popupTimer);
+      heartPopup.classList.remove("active");
+      scene.classList.remove("arrived");
+      statusText.textContent = "contagem regressiva";
+    }
+
+    function updateCountdown() {
+      const diff = returnDate - Date.now();
+      if (diff <= 0) {
+        daysEl.textContent = "00";
+        hoursEl.textContent = "00";
+        minutesEl.textContent = "00";
+        secondsEl.textContent = "00";
+        playArrival();
+        return;
+      }
+
+      daysEl.textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+      hoursEl.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+      minutesEl.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+      secondsEl.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+    }
+
+    document.getElementById("previewBtn").addEventListener("click", playArrival);
+    document.getElementById("resetBtn").addEventListener("click", resetArrival);
+    heartPopup.addEventListener("click", () => heartPopup.classList.remove("active"));
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
